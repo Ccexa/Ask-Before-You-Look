@@ -14,7 +14,6 @@ from PIL import Image
 from transformers import AutoTokenizer, BitsAndBytesConfig, CLIPImageProcessor
 from tqdm import tqdm
 
-from model.LISA import LISAForCausalLM
 from model.COMPASS import CompassForCausalLM
 from model.llava import conversation as conversation_lib
 from model.llava.mm_utils import tokenizer_image_token
@@ -160,15 +159,10 @@ def main(args):
             ),
         })
 
-    if "lisa" in args.version.lower():
-        model = LISAForCausalLM.from_pretrained(
-            args.version, low_cpu_mem_usage=True, vision_tower=args.vision_tower,
-            seg_token_idx=args.seg_token_idx, **kwargs)
-    else:
-        model = CompassForCausalLM.from_pretrained(
-            args.version, low_cpu_mem_usage=True, vision_tower=args.vision_tower,
-            seg_token_idx=args.seg_token_idx, **kwargs)
-        model.register_hook()
+    model = CompassForCausalLM.from_pretrained(
+        args.version, low_cpu_mem_usage=True, vision_tower=args.vision_tower,
+        seg_token_idx=args.seg_token_idx, **kwargs)
+    model.register_hook()
 
     model.config.eos_token_id = tokenizer.eos_token_id
     model.config.bos_token_id = tokenizer.bos_token_id
